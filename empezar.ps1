@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "`n2 de 4 · Repositorio público de pruebas" -ForegroundColor Cyan
 $origen = git remote
 if ($origen -notcontains "origin") {
-  $r = Read-Host "Se creará 'ombrak-probadores', PÚBLICO y sin tu código. Escribe SI para crearlo"
+  do { $r = (Read-Host "Se creará 'ombrak-probadores', PÚBLICO y sin tu código. Escribe SI para crearlo, o NO para salir").Trim() } while (-not $r)
   if ($r -notin @("SI", "si", "Si", "sí", "Sí", "SÍ")) { Stop-Paso "No se creó nada." }
   gh repo create ombrak-probadores --public --source . --remote origin --push
   if ($LASTEXITCODE -ne 0) { Stop-Paso "No se pudo crear." }
