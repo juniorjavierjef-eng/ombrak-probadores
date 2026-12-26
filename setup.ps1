@@ -57,6 +57,14 @@ if (($secrets -notcontains "CLAUDE_CODE_OAUTH_TOKEN") -and ($secrets -notcontain
     try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) -replace '\s', '' }
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
     if (-not $plain) { Write-Host "Nothing pasted, try again."; continue }
+    # OMBRAK: el token sale partido en dos lineas; si se pego cortado, se lee y se une el resto
+    if (($choice -eq "1") -and ($plain.Length -lt 100)) {
+      $secure = Read-Host "Falta la segunda linea: si no se pego sola, pegala aqui (oculta)" -AsSecureString
+      $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+      try { $plain += [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) -replace '\s', '' }
+      finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+      if ($plain.Length -lt 100) { Write-Host "Quedo incompleto: copialo entero otra vez."; continue }
+    }
     if (-not $plain.StartsWith($prefix)) { Write-Host "Warning: it does not start with $prefix, like a $kind does." }
     if ($choice -eq "2") {
       # free endpoint, no tokens used; the key goes in a request header, not on a command line
